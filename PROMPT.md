@@ -71,3 +71,16 @@ key; R6 says the key is checked first and the only exception is a body that is
 not valid JSON (R13), so without the right key this is `401 UNAUTHORIZED`, and
 with the key it may stay `413`. Same *Done means* as request 1, with
 `ℹ pass 110`.
+
+## Request 3 — an error inside the server is hidden
+
+`npm test`, the new file `test/more-internal.test.js` (commit after `120c846`,
+after the tag; do not change it): `R13 an error inside the server answers 500
+INTERNAL` — the test removes `UPLOAD_DIR` under the running server and uploads a
+valid PNG — answers `200` ("expected status 500, got 200") because
+`photos.attach()` calls `mkdir(uploadDir, { recursive: true })` before every
+write; R1 has the folder created when the server starts, and R13 says an error
+inside the server answers `500 INTERNAL` in the shape of R2, with the item's
+photo as it was (R12) — so do not create the folder again at upload time, and
+let the failed write reach the error handler. Same *Done means*, with
+`ℹ pass 111`.
