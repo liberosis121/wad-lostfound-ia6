@@ -5,7 +5,18 @@ one I committed, so each answer is its own diff. The two requests that came
 before the code — the draft of the tests, and a throw-away reference server I
 used to check those tests before the tag — are quoted in full in `AI-LOG.md`.
 
+**What came with each request.** The assistant was a sub-agent, so each request
+went out after a few lines of my own, also word for word here: the framing line
+and the shell note before request 1, and a short preface before requests 2
+and 3 (quoted at the top of their sections). The request itself followed a
+line `---`.
+
 ## Request 1 — implement the tests
+
+> You are the coding assistant of a student doing a course assignment. The
+> request below is the student's, word for word. Follow it exactly. (Shell: Git
+> Bash on Windows; Node 24 is installed; `npm install` was already run. In Git
+> Bash, `DESK_KEY= npm start` works as written.)
 
 Implement the lost-and-found API in `src/` of the project at
 `D:\HK7\WAD\IA\IA#6\ia6-starter`, so that the tests in `test/` pass.
@@ -63,6 +74,12 @@ in `UPLOAD_DIR`. Then the last lines of the two runs.
 
 ## Request 2 — a big JSON body without the key
 
+> The student's next request, word for word (same rules as before: do not touch
+> test/, tools/, src/data.js, package.json; no git command that changes
+> anything). Also: a `node src/server.js` you started earlier was still listening
+> on port 3001; the student stopped it — stop every server you start before you
+> answer.
+
 `npm test`, the new file `test/more-key.test.js` (commit `1261780`, after the tag;
 do not change it either): `R6 a JSON body of 300 kB without the right key`
 answers `413` — "expected status 401, got 413" — because `errors.js` turns
@@ -73,6 +90,9 @@ with the key it may stay `413`. Same *Done means* as request 1, with
 `ℹ pass 110`.
 
 ## Request 3 — an error inside the server is hidden
+
+> The student's next request, word for word (same rules as before; stop every
+> server you start).
 
 `npm test`, the new file `test/more-internal.test.js` (commit after `120c846`,
 after the tag; do not change it): `R13 an error inside the server answers 500

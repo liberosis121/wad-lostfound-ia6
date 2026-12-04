@@ -38,7 +38,9 @@ the starting point of its diff.
 - **Asked for:** the tests of R1–R13 in `test/`, from `brief-ia6.md`: right on
   any server that follows the brief and nothing more, catching each way of
   breaking a rule I listed, red on the starter with every refusal test sending
-  its success first. The request, word for word:
+  its success first. Sent after the framing line and the note "(Shell: Git
+  Bash on Windows; Node 24 is installed; `npm install` was already run in the
+  project.)". The request, word for word:
 
   > Draft the tests of the lost-and-found API in `test/`, in the project at `D:\HK7\WAD\IA\IA#6\ia6-starter`. Read `brief-ia6.md` (rules R1–R13, and "What your tests may rely on"), `README.md` (the order of work), `test/helpers.js` (how to start the server and send requests), `src/data.js` and `tools/tests-unchanged.mjs` before you write. Write only new files `test/*.test.js` (and, if you need one, a small shared assertion module such as `test/expect.js`): no route, nothing in `src/`, `tools/`, `test/helpers.js`, `test/fixtures/`, `package.json`, and no git command — I commit.
   >
@@ -97,7 +99,10 @@ the starting point of its diff.
 - **Tool:** Claude Code, a separate sub-agent on Claude Sonnet 5.5 (high), sent at
   the same time as T, in a scratch folder outside the project. Nothing of it is
   in the repository; its only use was to check the tests before the tag, since
-  after the tag they cannot change. The request, word for word:
+  after the tag they cannot change. It was written to a file in that scratch
+  folder, and the message itself was: "Shell: Git Bash on Windows; Node 24
+  installed. Read the task file …\request-H.md and do exactly what it says. It
+  is the full task." (no framing line). The file, word for word:
 
   > Build a test harness for a course assignment, entirely inside `D:\Temp\claude\s\181628618649\scratchpad\harness\` — a scratch folder OUTSIDE the project. Never write anything in `D:\HK7\WAD\IA\IA#6\ia6-starter` (the project); you may only read it. No git commands.
   >
@@ -290,3 +295,13 @@ the starting point of its diff.
   final `src/` → 57/57.
 - **No file of the tag changed after it**, so there is no "which test, which
   rule it misread" line to write.
+
+## 2026-12-04 — correction: what went out with each request
+- **Tool:** none (Claude Code, the main session, made the edit; I checked it
+  against the messages that were sent).
+- **Did:** re-reading `PROMPT.md` against what the sub-agents actually received,
+  three things were missing from "word for word": the framing line and the shell
+  note sent before request 1, and the short prefaces sent before requests 2 and 3
+  (the one for request 2 also told it that its server was still on port 3001).
+  Added them to `PROMPT.md`, and the same for T and H above (H's request went out
+  as a file the message pointed to). No request, test or code changed.
