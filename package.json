@@ -1,0 +1,18 @@
+{
+  "name": "ia6-starter",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CSC13008 IA#6 — tests first, code second: the lost-and-found desk API",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-reporter=spec \"test/*.test.js\""
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "multer": "2.5.0"
+  }
+}
