@@ -217,3 +217,76 @@ the starting point of its diff.
      INTERNAL` is hidden. R1 says the folder is created at start.
   Each becomes a new test file, committed red before its request.
 - **Kept:** all of `3f3a20d` for now. **Rejected:** nothing yet.
+
+## 2026-12-04 16:45 — a new test for R6, before request 2 (no assistant for the code)
+- **Tool:** Claude Code, the main session (Claude Opus 5.5) drafted the test; I
+  read it against R6.
+- **Did:** `test/more-key.test.js`, a new file (the files of the tag do not
+  change): with the key, a valid `POST` first; then a 300 kB valid JSON body with
+  no key and with a wrong key on `POST`, `PATCH` of an item and `PATCH` of an
+  unknown id → `401 UNAUTHORIZED`; the list and the item read back unchanged.
+- **What I ran:** `node --test test/more-key.test.js` on `681788c` → `✖`,
+  "POST a 300 kB body, no key: expected status 401, got 413" — red for the right
+  reason. On H's reference server: 110/110. Committed alone as `1261780`;
+  `tests-unchanged` → `INFO test/more-key.test.js is new since "tests"`,
+  `0 FAIL line(s)`.
+
+## 2026-12-04 16:45 — R2: a big JSON body without the key (`PROMPT.md` request 2)
+- **Tool:** Claude Code, the same sub-agent conversation as R1 (Sonnet 5.5, high).
+- **Asked for:** one paragraph — what I ran (`npm test`, `test/more-key.test.js`),
+  what I saw (`413`), the rule (R6 key first, R13 the only exception). Committed
+  in `bfcd5fa` before I sent it, with a note that its server was still on 3001.
+- **Result:** commit `120c846`: `app.js` wraps `express.json()` so that
+  `entity.too.large` only sets `req.jsonBodyTooLarge`; a new `bodyMustFit` in
+  `items.js` turns it into `413 TOO_LARGE` after `requireKey` (and after
+  `itemMustExist` on `PATCH`); the dead branch of `errors.js` removed.
+- **What I ran:** `npm test` → `ℹ pass 110`, `ℹ fail 0`, `ℹ skipped 0`,
+  `ℹ todo 0`; `tests-unchanged` → `0 FAIL line(s)`; no server left on 3001
+  (`netstat`). Read the diff: malformed JSON still fails in the parser, before
+  the key (R13).
+- **Kept:** all of it. **Changed:** nothing. **Rejected:** nothing. It said a
+  body over 100 kB that is also malformed now counts as too large, not
+  `INVALID_JSON` (the parser stops reading at the limit); R13 does not decide
+  that case, so I left it.
+
+## 2026-12-04 16:47 — a new test for R13, before request 3
+- **Tool:** Claude Code, the main session (Claude Opus 5.5) drafted the test; I
+  read it against R1, R12 and R13.
+- **Did:** `test/more-internal.test.js`, a new file: a valid upload first, then
+  `UPLOAD_DIR` removed under the running server (`api.uploadDir`), a valid PNG
+  → `500 INTERNAL` in the R2 shape, no HTML or stack trace, the item's `photo`
+  as it was; the folder is put back and the server still answers.
+- **What I ran:** on `120c846` → `✖`, "expected status 500, got 200"; on H's
+  reference server: 111/111. Committed alone as `2eaf22d`.
+- **A reading I chose:** this test reads R1 as "the folder is created when the
+  server starts". A server that re-creates it before each write also follows
+  R1, so this test is stricter than the tag's tests; it is not one of the tests
+  the marking runs for criteria 1–2 (those are the tag's). I wrote it because no
+  test of the tag reaches R13's `500`, and H's check had found that ours hid it.
+
+## 2026-12-04 16:47 — R3: the hidden 500 (`PROMPT.md` request 3)
+- **Tool:** Claude Code, the same sub-agent conversation (Sonnet 5.5, high).
+- **Asked for:** one paragraph — `npm test`, `test/more-internal.test.js`
+  answers `200` because `attach()` re-creates `UPLOAD_DIR`; R1 creates it at the
+  start and R13 says an error inside answers `500 INTERNAL`. Committed in
+  `00e531a` before I sent it.
+- **Result:** commit `54e9669`: `photos.js` only — the `mkdir` before the write
+  and its import removed; the failed `writeFile` goes to `errorHandler`, which
+  logs it on stderr and answers `500 INTERNAL`; the item is updated only after a
+  successful write.
+- **What I ran:** `npm test` → `ℹ pass 111`, `ℹ fail 0`, `ℹ skipped 0`,
+  `ℹ todo 0`, twice; `tests-unchanged` → `0 FAIL line(s)`.
+- **Kept:** all of it. **Changed / Rejected:** nothing.
+
+## 2026-12-04 — final review (no assistant for the code)
+- **Tool:** Claude Code, the main session (Opus 5.5) ran everything; the output
+  is in `evidence/runs.md`.
+- **What I ran:** the tag checked out in a worktree with the starter's `src/` →
+  `ℹ pass 0`, `ℹ fail 109`, 109 `ERR_ASSERTION`, no crash; `npm test` on the
+  last commit twice → 111/111; `tests-unchanged` → `0 FAIL line(s)` (two `INFO`
+  lines for the files added after the tag); `git diff --stat 8678b17 -- tools
+  test/helpers.js test/fixtures src/data.js package.json package-lock.json` →
+  nothing; `evidence/probe.mjs` → `24 pass, 0 fail`; H's 57 checks against the
+  final `src/` → 57/57.
+- **No file of the tag changed after it**, so there is no "which test, which
+  rule it misread" line to write.
