@@ -18,7 +18,18 @@ export function createApp({ deskKey, uploadDir }) {
 
   // R13: a JSON body is read before anything else, so malformed JSON is 400 INVALID_JSON on every path, key or no key.
   // strict: false, because a lone `123` or `"text"` is valid JSON (it is then a body without the fields).
-  app.use(express.json({ strict: false }));
+  const parseJson = express.json({ strict: false });
+  app.use((req, res, next) => {
+    parseJson(req, res, (err) => {
+      if (err?.type === 'entity.too.large') {
+        // Valid JSON or not, we stopped reading it: it is not an error yet. R6 puts the key first, so the routes that
+        // read a body answer 401 to a wrong key before bodyMustFit (items.js) turns this into 413 TOO_LARGE.
+        req.jsonBodyTooLarge = true;
+        return next();
+      }
+      return next(err);
+    });
+  });
 
   app.get('/api/health', (req, res) => {
     res.json({ ok: true });

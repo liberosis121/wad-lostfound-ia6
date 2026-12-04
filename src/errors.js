@@ -43,11 +43,8 @@ export function errorHandler(keyIsValid) {
     }
     if (err instanceof ApiError) {
       sendError(res, err);
-    } else if (err.type === 'entity.too.large') {
-      // body-parser: a JSON body over its limit.
-      sendError(res, new ApiError('TOO_LARGE', 'The request body is too large.'));
     } else if (typeof err.type === 'string' && err.status >= 400 && err.status < 500) {
-      // body-parser: malformed JSON, or a body it cannot read.
+      // body-parser: malformed JSON, or a body it cannot read. (A body over its limit never gets here: see app.js.)
       sendError(res, new ApiError('INVALID_JSON', 'The request body is not valid JSON.'));
     } else if (err.status === 400 && /^Failed to decode param/.test(err.message)) {
       // A %-escape that is not valid in the path: no item or file can have that name.
