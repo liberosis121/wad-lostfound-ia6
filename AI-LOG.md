@@ -172,3 +172,47 @@ the starting point of its diff.
   red on the starter`, `git tag tests`, pushed with the tag.
   `node tools/tests-unchanged.mjs` → `OK "tests" changes no file in src/`,
   `15 of 15 file(s) of test/ unchanged`, `0 FAIL line(s)`.
+
+## 2026-12-04 16:36 — R1: implement the tests (`PROMPT.md` request 1)
+- **Tool:** Claude Code, a new sub-agent conversation on Claude Sonnet 5.5 (high);
+  it never saw the reference server of H.
+- **Asked for:** implement `test/` as the specification, which wins over anything
+  else; do not touch `test/`, `tools/`, `src/data.js`, `package.json`; stop and
+  ask when a test looks wrong; done means `npm test` 109/109 with `fail 0`,
+  `skipped 0`, `todo 0`, twice, and `tests-unchanged` `0 FAIL line(s)`.
+  Committed in `cba8ab9` before I sent it.
+- **Result:** commit `3f3a20d` (16:42): `src/app.js`, `server.js` rewritten, six
+  new files (`auth.js` key check with `timingSafeEqual` on SHA-256 digests,
+  `errors.js` the R2 shape and the error handler, `items.js` the routes,
+  `photos.js` Multer memory storage + first-bytes check + write after every
+  check, `store.js` copies of `SEED_ITEMS` and UUID ids kept in a set,
+  `validate.js` R7/R9 rules). It asked nothing and said no test looked wrong.
+- **What I ran** on that commit, myself: `npm test` → `ℹ pass 109`, `ℹ fail 0`,
+  `ℹ skipped 0`, `ℹ todo 0`; `node tools/tests-unchanged.mjs` → `0 FAIL line(s)`;
+  `git diff --stat 8678b17 -- tools test/helpers.js test/fixtures src/data.js
+  package.json package-lock.json` and `git diff --stat tests -- test` → nothing.
+  I read every file of `src/` against the rules: the guard is the first handler
+  of each of the four routes, `express.json()` runs before it (R13 exception),
+  the photo route is `requireKey → itemMustExist → multer → requireImage →
+  attach`, nothing is written before `attach`.
+- **Then I tried what the tests do not send** (`evidence/probe.mjs`, 24 cases:
+  the default `PORT` and `uploads` folder, a JSON array or `null` as body,
+  `text/plain`, `PUT`/`DELETE /api/items`, `null` in a `PATCH`, a broken
+  multipart body, a photo plus a file in another field, `../` in a file name,
+  `/uploads/..%2Fpackage.json`, a range request, `?status` twice). First run:
+  one FAIL, the default folder case answered `401` — a `node src/server.js`
+  left running on port 3001 by the assistant's own check (it said it could not
+  stop it) was answering instead of the probe's server. I stopped that process
+  (pid 13772, started 16:42); second run `24 pass, 0 fail`.
+- **Two things no test of the tag covers**, found by the probe and by H's
+  57-test self-check run against this `src/` (56/57):
+  1. a JSON body over 100 kB **without the key** answers `413 TOO_LARGE`
+     (body-parser's limit, turned into `TOO_LARGE` in `errors.js` before any
+     route runs). R6: the key is checked first, the only exception is a body
+     that is not valid JSON — so it must be `401`.
+  2. with `UPLOAD_DIR` removed under a running server, an upload answers `200`:
+     `photos.attach()` calls `mkdir(uploadDir, { recursive: true })` before
+     every write, so the error inside the server that R13 says answers `500
+     INTERNAL` is hidden. R1 says the folder is created at start.
+  Each becomes a new test file, committed red before its request.
+- **Kept:** all of `3f3a20d` for now. **Rejected:** nothing yet.
