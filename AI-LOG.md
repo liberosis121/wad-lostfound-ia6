@@ -204,8 +204,9 @@ the starting point of its diff.
   left running on port 3001 by the assistant's own check (it said it could not
   stop it) was answering instead of the probe's server. I stopped that process
   (pid 13772, started 16:42); second run `24 pass, 0 fail`.
-- **Two things no test of the tag covers**, found by the probe and by H's
-  57-test self-check run against this `src/` (56/57):
+- **Two things no test of the tag covers**: the first found by reading
+  `errors.js` (the probe sends its 200 kB body *with* the key, where `413` is
+  fine), the second by H's 57-test self-check run against this `src/` (56/57):
   1. a JSON body over 100 kB **without the key** answers `413 TOO_LARGE`
      (body-parser's limit, turned into `TOO_LARGE` in `errors.js` before any
      route runs). R6: the key is checked first, the only exception is a body

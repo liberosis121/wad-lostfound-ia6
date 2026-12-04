@@ -60,3 +60,14 @@ one line where in the code it is enforced — in particular how the key is
 checked before the item and the file on the photo route, how a file over
 262,144 bytes becomes `413 TOO_LARGE`, and how a refused upload leaves nothing
 in `UPLOAD_DIR`. Then the last lines of the two runs.
+
+## Request 2 — a big JSON body without the key
+
+`npm test`, the new file `test/more-key.test.js` (commit `1261780`, after the tag;
+do not change it either): `R6 a JSON body of 300 kB without the right key`
+answers `413` — "expected status 401, got 413" — because `errors.js` turns
+body-parser's `entity.too.large` into `TOO_LARGE` before any route checks the
+key; R6 says the key is checked first and the only exception is a body that is
+not valid JSON (R13), so without the right key this is `401 UNAUTHORIZED`, and
+with the key it may stay `413`. Same *Done means* as request 1, with
+`ℹ pass 110`.
