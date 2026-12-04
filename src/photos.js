@@ -1,6 +1,6 @@
 // R10-R12: the photos. Files live in UPLOAD_DIR under names the server makes up; the store knows which one belongs to which item.
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import multer from 'multer';
 import { ApiError, notFound, validation } from './errors.js';
@@ -64,7 +64,7 @@ export function createPhotos({ uploadDir, store }) {
     // R11: stores the file, gives it to the item, and removes the file it had. Returns the item.
     async attach(id, { bytes, ext }) {
       const name = `${randomUUID()}.${ext}`;
-      await mkdir(uploadDir, { recursive: true });
+      // UPLOAD_DIR is created at the start (R1), not here: if it is gone, the write fails and that is a 500 INTERNAL (R13).
       try {
         await writeFile(path.join(uploadDir, name), bytes, { flag: 'wx' });
       } catch (err) {
